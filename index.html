@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar-KW" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fffcf8">
+<meta name="description" content="ميزانيتي للديرة والسفر، مع سجل المصاريف وتقارير الشهر">
+<title>ميزانيتي</title>
+<link rel="stylesheet" href="style.css?v=10">
+<script type="module" src="app.js?v=10"></script>
+</head>
+<body>
+<main>
+  <section id="home" class="home">
+    <header class="home-title"><h1>ميزانيتي</h1></header>
+    <div class="hero currency-art">
+      <div class="pouch-art" aria-hidden="true"><img src="kuwait-money.webp" alt=""></div>
+      <img class="notes-art" src="kuwait-banknotes.jpg" width="625" height="450" alt="فئات الدينار الورقية: ربع، نصف، ١، ٥، ١٠ و٢٠ دينار">
+      <div class="coins-art"><img src="kuwait-coins.webp" width="1109" height="1109" alt="فئات الخردة الكويتية: ٥، ١٠، ٢٠، ٥٠ و١٠٠ فلس"></div>
+    </div>
+    <div class="choices">
+      <button class="choice" data-open="local"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 22 24 7l19 15M10 20v21h10V29h8v12h10V20"/></svg> الديرة</button>
+      <button class="choice" data-open="travel"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m9 30 8 1 7-8L8 14l3-4 20 6 7-8c4-4 8-1 5 4l-9 10 3 19-4 3-7-15-7 7v7l-4 2-3-8-7-4z"/></svg> السفر</button>
+    </div>
+    <button class="subtle backup-open" data-backup>النسخ الاحتياطي</button>
+  </section>
+
+  <section id="budget" hidden>
+    <header class="bar"><button id="homeButton" class="subtle">الرئيسية</button><h1 id="modeTitle"></h1><button data-backup class="subtle" aria-label="النسخ الاحتياطي">النسخ</button></header>
+    <div class="today">تاريخ اليوم <time id="todayDate"></time></div>
+    <form id="settings">
+      <div class="summary salary-fields">
+        <label>الراتب الشهري (د.ك) <input id="salary" type="text" inputmode="decimal" dir="ltr" maxlength="20" placeholder="٠٫٠٠٠" required></label>
+        <label class="month">شهر الميزانية <input type="month" id="budgetMonth" required></label>
+      </div>
+      <section class="panel" id="commitmentPanel">
+        <div class="panel-head commitment-header">
+          <h2>الالتزامات الشهرية الثابتة</h2>
+          <strong id="commitmentTotal"></strong>
+        </div>
+        <div class="panel-body">
+          <div id="commitments"></div>
+          <div class="actions"><button type="button" id="addCommitment" class="subtle">+ إضافة التزام</button><button class="outline">حفظ الراتب والالتزامات</button></div>
+        </div>
+      </section>
+    </form>
+    <form id="expense" class="panel">
+      <div class="panel-head"><h2 id="expenseHeading">المصاريف الشهرية</h2><strong id="spendValue"></strong></div>
+      <div class="expenses-scroll" tabindex="0" role="region" aria-labelledby="expenseHeading">
+        <table class="expenses-table">
+          <thead><tr>
+            <th scope="col">التاريخ</th><th scope="col">بند المصروف</th><th scope="col">المبلغ</th>
+            <th scope="col" class="foreign">العملة</th><th scope="col" class="foreign">بالكويتي</th>
+            <th scope="col">الملاحظات</th>
+          </tr></thead>
+          <tbody id="expenseRows"></tbody>
+          <tbody id="expenseEditor"></tbody>
+        </table>
+      </div>
+      <div class="panel-body table-footer">
+        <div class="foreign" id="exchange"><p class="hint" id="rateStatus" role="status"></p><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a></div>
+        <div class="actions">
+          <button class="outline" type="button" id="addExpense" aria-label="إضافة صف مصروف" title="إضافة صف مصروف">+</button>
+          <button class="primary" id="saveExpense" hidden>حفظ المصاريف</button>
+          <button class="outline" type="button" id="cancelExpense" hidden>إلغاء التعديل</button>
+        </div>
+      </div>
+    </form>
+    <div class="summary balance"><span>المتبقي من الراتب لهالشهر</span><strong id="balanceValue">٠٫٠٠٠ د.ك</strong></div>
+    <nav class="actions bottom"><button class="outline" id="recordsButton">السجلات</button><button class="outline" id="currentReport">تقرير الشهر PDF</button></nav>
+  </section>
+
+  <section id="records" hidden>
+    <header class="bar"><button id="backToBudget" class="subtle">الميزانية</button><h1>السجلات</h1><span></span></header>
+    <div class="panel panel-body fields">
+      <div class="record-filters">
+        <label>الشهر <input id="filterMonth" type="month" required></label>
+        <label>البحث بتاريخ محدد <input id="filterDate" type="date" min="1900-01-01" max="9999-12-31"></label>
+        <label>الميزانية <select id="filterMode"><option value="all">الديرة والسفر</option><option value="local">الديرة</option><option value="travel">السفر</option></select></label>
+      </div>
+      <div class="actions"><button id="resetDay" class="subtle" hidden>عرض الشهر كامل</button><button id="recordsReport" class="outline">تقرير الشهر PDF</button></div>
+      <p class="record-total" id="recordTotal"></p>
+    </div>
+    <div id="recordList"></div>
+  </section>
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+</main>
+<dialog id="backup">
+  <h2>النسخ الاحتياطي</h2>
+  <p>الراتب والالتزامات والمصاريف محفوظة على هالمتصفح. احفظ نسخة عندك عشان تقدر ترجعها على تلفون ثاني.</p>
+  <div class="dialog-actions">
+    <button id="exportBackup" class="primary">حفظ نسخة احتياطية</button>
+    <label class="outline file-control">استرجاع نسخة <input id="importBackup" type="file" accept=".json,application/json"></label>
+    <button class="subtle" data-close="backup">إغلاق</button>
+  </div>
+</dialog>
+<dialog id="report">
+  <h2 id="reportTitle">تقرير الشهر</h2>
+  <p id="reportInfo"></p>
+  <div class="dialog-actions">
+    <button id="downloadPdf" class="primary">حفظ PDF</button>
+    <button id="sharePdf" class="outline">مشاركة PDF</button>
+    <button id="printPdf" class="outline">فتح PDF للطباعة</button>
+    <button class="subtle" data-close="report">إغلاق</button>
+  </div>
+</dialog>
+<template id="expenseRowTemplate">
+  <tr>
+    <td><input name="date" type="date" aria-label="التاريخ" min="1900-01-01" max="9999-12-31"></td>
+    <td>
+      <select name="category" aria-label="بند المصروف"></select>
+      <label hidden><input name="customCategory" aria-label="اسم المصروف" maxlength="80" placeholder="اكتب اسم المصروف"></label>
+    </td>
+    <td><input name="amount" type="text" inputmode="decimal" aria-label="المبلغ" maxlength="20" placeholder="٠"></td>
+    <td class="foreign"><select name="currency" aria-label="العملة" aria-describedby="rateStatus"></select></td>
+    <td class="foreign"><output name="converted" aria-label="المبلغ بالكويتي">—</output></td>
+    <td><textarea name="notes" aria-label="ملاحظات" rows="1" maxlength="350"></textarea></td>
+  </tr>
+</template>
+</body>
+</html>
